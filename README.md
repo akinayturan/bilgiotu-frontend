@@ -200,7 +200,7 @@ Deployment jobs run only when the repository variable `BILGIOTU_DEPLOY_ENABLED` 
 - Secrets: `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS`.
 - Set `BILGIOTU_DEPLOY_ENABLED=true` to enable production deployment.
 
-The release job packages the static `out/` export as `bilgiotu.tar.gz` (checking for `index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `rss.xml`, and `_next/static/`) and sends it over SSH using `scripts/install-release.sh`. The release format matches the existing Astro deployment (`/home/autopress` staging, promotion to `/var/www/bilgiotu/published/releases`, active and previous version retention). Before enabling deployment, add `scripts/install-release.sh` to this repository (copy it from `../web/scripts/`) and confirm the server-side promote/prune helpers are installed as described in `../web/README.md`.
+The release job packages the static `out/` export as `bilgiotu.tar.gz` (checking for `index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `rss.xml`, and `_next/static/`) and sends it over SSH using `scripts/install-release.sh`. The release format matches the existing Astro deployment (`/home/autopress` staging, promotion to `/var/www/bilgiotu/published/releases`, active and previous version retention). The repository includes `scripts/install-release.sh`, `scripts/promote-release.sh`, and `scripts/prune-releases.sh`; confirm the server-side promote/prune helpers are installed as `/home/autopress/.ssh/bilgiotu-promote-release` and `/home/autopress/.ssh/bilgiotu-prune-releases` as described in `../web/README.md` before enabling deployment.
 
 ## Port notes
 
