@@ -1,0 +1,289 @@
+/*
+ * Bilgiotu port overrides for the MinimalistBlogger theme.
+ * Theme: MinimalistBlogger v10.2 by ThemeEverest (GPL-2.0-or-later),
+ * https://superbthemes.com/minimalistblogger/
+ *
+ * The theme stylesheet itself is bundled from src/styles/minimalistblogger.css.
+ * This file only contains the small port-specific tweaks: pieces that the
+ * WordPress plugin/JS layer used to provide on the original site but that the
+ * Astro port renders or styles differently.
+ */
+
+/* Subtitle/lead line shown under the entry title on single posts. */
+.lead {
+  text-align: center;
+  color: #656565;
+  max-width: 40em;
+  margin: 0 auto 1.5em;
+}
+
+.site-branding .site-title .brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26em;
+}
+
+.site-branding .brand-link .brand-icon {
+  display: block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  margin: 0;
+}
+
+/* Updated-date note inside the centered entry meta line. */
+.updated-note {
+  opacity: 0.8;
+}
+
+/* Sidebar category dropdown: navigates on change (script in Sidebar.astro). */
+.widget_categories select.postform {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #000;
+  border-radius: 3px;
+  background: #fff;
+  color: #000;
+  padding: 0 10px;
+  font: inherit;
+}
+
+/* Archive page header description under the title. */
+.page-header .taxonomy-description {
+  text-align: center;
+  color: #656565;
+  margin: 0 0 20px;
+}
+
+/* Search page: match the theme's bordered field + solid black button. */
+main .search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 30px;
+}
+
+main .search-form .search-field {
+  flex: 1;
+  min-width: 220px;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid #000;
+  border-radius: 3px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+}
+
+main .search-form .search-submit {
+  height: 46px;
+  padding: 0 25px;
+  border: 1px solid #000;
+  background: #000;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.search-status {
+  text-align: center;
+  color: #656565;
+  margin-bottom: 25px;
+}
+
+/* Tags under a single post (theme .entry-footer is left-aligned on singles). */
+.entry-footer .tags-links a {
+  margin-right: 10px;
+}
+
+/* Previous/next post navigation under single posts. */
+.mb_singlepost_nav .nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ---- Yorumlar (CommentThread.astro) ----
+ * The article comment thread; the theme styles .comments-area/.comments-title,
+ * the inner .comment* classes follow the same black/white palette. */
+.comments-area {
+  margin-top: 30px;
+  padding: 20px;
+  border: 1px solid #000;
+}
+
+.comments-area .comments-title {
+  margin: 0 0 20px;
+}
+
+.comment {
+  background: #fff;
+  border: 1px solid #000;
+  border-left: 3px solid #000;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+
+.comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.comment-author {
+  font-weight: 700;
+  color: #000;
+}
+
+.comment-head time {
+  color: #656565;
+}
+
+.comment-body {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.comment-replies {
+  margin-top: 14px;
+  margin-left: 20px;
+  border-left: 2px solid #000;
+  padding-left: 16px;
+}
+
+@media (max-width: 640px) {
+  .comment-replies {
+    margin-left: 8px;
+    padding-left: 10px;
+  }
+}
+
+/* ---- Blog listesi: yatay satır düzeni ----
+ * Ana sayfa, arşiv, kategori/etiket ve arama listeleri MinimalistBlogger'ın
+ * dikey kartı yerine satır satır listelenir: sol başlık + tarih, orta özet +
+ * "Devamını oku", sağ görsel. Tema işaret dilini değiştirmedim; grid ile
+ * yeniden yerleştirdim. */
+.blogposts-list.fbox {
+  border: 0;
+  border-bottom: 1px solid #000;
+  border-radius: 0;
+  padding: 26px 0;
+  margin-bottom: 0;
+}
+
+.blogposts-list .entry-title {
+  text-align: left;
+  font-size: 22px;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.blogposts-list .entry-meta {
+  text-align: left;
+  padding: 0;
+  margin-bottom: 0;
+  font-size: 15px;
+}
+
+.blogposts-list .blog-data-wrapper {
+  text-align: left;
+  margin-bottom: 0;
+  min-height: 0;
+}
+
+.blogposts-list .post-data-divider {
+  display: none;
+}
+
+.blogposts-list .post-data-positioning {
+  position: static;
+}
+
+.blogposts-list .post-data-text {
+  text-align: left;
+  padding: 0;
+  background: transparent;
+  font-size: 15px;
+  color: #656565;
+}
+
+.blogposts-list .entry-content {
+  margin-top: 0;
+}
+
+.blogposts-list .entry-content p {
+  margin-bottom: 15px;
+}
+
+.blogposts-list .text-center {
+  text-align: left;
+}
+
+.blogposts-list .blogpost-button {
+  background: transparent;
+  color: #000;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.blogposts-list .blogpost-button:hover {
+  background: transparent;
+  color: #000;
+  text-decoration: none;
+}
+
+.blogposts-list .featured-thumbnail {
+  float: none;
+  margin-bottom: 0;
+}
+
+.blogposts-list .featured-thumbnail img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+@media (min-width: 768px) {
+  .blogposts-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 220px;
+    grid-template-areas: 'header content thumb';
+    gap: 0 28px;
+    align-items: start;
+  }
+
+  .blogposts-list:not(.has-post-thumbnail) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: 'header content';
+  }
+
+  .blogposts-list .entry-header {
+    grid-area: header;
+  }
+
+  .blogposts-list .entry-content {
+    grid-area: content;
+  }
+
+  .blogposts-list .featured-thumbnail {
+    grid-area: thumb;
+  }
+}
+
+@media (max-width: 767px) {
+  .blogposts-list .entry-title {
+    font-size: 21px;
+  }
+
+  .blogposts-list .featured-thumbnail {
+    margin-bottom: 12px;
+  }
+}
