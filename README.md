@@ -190,6 +190,18 @@ server {
 
 Next.js writes hashed assets under `/_next/static/...`; include them when packaging the static output (`out/`).
 
+## GitHub Actions releases
+
+`.github/workflows/deploy.yml` runs `npm ci` and `npm test` on pull requests, `v*` tag pushes, and manual dispatches. A release tag must match the version in `package.json` (for example `v0.1.0`).
+
+Deployment jobs run only when the repository variable `BILGIOTU_DEPLOY_ENABLED` is `true`. Configure the same variables and secrets as the Astro deployment:
+
+- Variables: `BILGIOTU_API_ORIGIN`, `BILGIOTU_PUBLIC_API_ORIGIN`, `BILGIOTU_DEPLOY_HOST`, `BILGIOTU_DEPLOY_USER`, and optional `BILGIOTU_PUBLIC_MEDIA_ORIGIN`.
+- Secrets: `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS`.
+- Set `BILGIOTU_DEPLOY_ENABLED=true` to enable production deployment.
+
+The release job packages the static `out/` export as `bilgiotu.tar.gz` (checking for `index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `rss.xml`, and `_next/static/`) and sends it over SSH using `scripts/install-release.sh`. The release format matches the existing Astro deployment (`/home/autopress` staging, promotion to `/var/www/bilgiotu/published/releases`, active and previous version retention). Before enabling deployment, add `scripts/install-release.sh` to this repository (copy it from `../web/scripts/`) and confirm the server-side promote/prune helpers are installed as described in `../web/README.md`.
+
 ## Port notes
 
 - Theme assets are copied from `../web`: `src/styles/minimalistblogger.css`, `src/styles/global.css`, and `public/` (logo, favicons, Font Awesome 4.7 in `public/tema/`).
