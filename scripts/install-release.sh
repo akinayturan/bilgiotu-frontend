@@ -19,6 +19,7 @@ tar -xzf - -C "$release" --no-same-owner --no-same-permissions
 for file in index.html 404.html sitemap.xml robots.txt rss.xml; do
   test -s "$release/$file"
 done
+test -d "$release/_next/static"
 chmod -R a+rX "$release"
 
 bash "$root/.ssh/bilgiotu-promote-release" "$(basename "$release")"

@@ -52,7 +52,7 @@ jobs:
           done
           test -d out/_next/static
           tar -czf bilgiotu.tar.gz -C out .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bilgiotu
           path: bilgiotu.tar.gz
@@ -61,13 +61,13 @@ jobs:
   deploy:
     needs: build-release
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       contents: write
     concurrency:
       group: bilgiotu-production
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: bilgiotu
       - name: Install versioned Bilgiotu release over SSH
@@ -87,10 +87,9 @@ jobs:
           umask 077
           printf '%s\n' "$DEPLOY_SSH_KEY" > "$ssh_dir/key"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          remote_script="$(base64 -w0 scripts/install-release.sh)"
           ssh -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
-            "$DEPLOY_USER@$DEPLOY_HOST" "bash -c \"\$(printf %s '$remote_script' | base64 -d)\" -- $GITHUB_REF_NAME $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" \
+            "$DEPLOY_USER@$DEPLOY_HOST" "deploy-nextjs $GITHUB_REF_NAME $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" \
             < bilgiotu.tar.gz
       - name: Create GitHub release
         env:
