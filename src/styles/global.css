@@ -184,6 +184,19 @@ main .search-form .search-submit {
   margin-bottom: 8px;
 }
 
+/* Başlık bağlantısı normalde altı çizili değil; hover'da altı çizilir.
+ * Tema kuralı hover'da 30px'e büyütüyordu; sadece 1px büyüme bırakıldı. */
+.blogposts-list .entry-title a {
+  text-decoration: none;
+}
+
+.blogposts-list .entry-title a:hover,
+.blogposts-list .entry-title a:focus,
+.blogposts-list .entry-title a:active {
+  text-decoration: underline;
+  font-size: calc(1em + 1px);
+}
+
 .blogposts-list .entry-meta {
   text-align: left;
   padding: 0;
@@ -231,13 +244,14 @@ main .search-form .search-submit {
   padding: 0;
   font-size: 15px;
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
-.blogposts-list .blogpost-button:hover {
+.blogposts-list .blogpost-button:hover,
+.blogposts-list .blogpost-button:focus {
   background: transparent;
   color: #000;
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 .blogposts-list .featured-thumbnail {
