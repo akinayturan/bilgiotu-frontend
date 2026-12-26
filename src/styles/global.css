@@ -301,3 +301,10 @@ main .search-form .search-submit {
     margin-bottom: 12px;
   }
 }
+
+/* The theme hides the drawer by default. Reveal it only while open. */
+@media screen and (max-width: 1023px) {
+  #smobile-menu.show {
+    display: block;
+  }
+}
