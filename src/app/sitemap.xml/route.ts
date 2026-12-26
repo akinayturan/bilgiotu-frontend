@@ -2,7 +2,7 @@ import { allPosts, categoryList, pages } from '@/lib/api';
 import { SITE_URL } from '@/lib/config';
 import { escapeXml, isNoIndex, seoFor } from '@/lib/seo';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 function lastmod(...values: (string | null | undefined)[]): string | null {
   let best: number | null = null;

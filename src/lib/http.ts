@@ -7,23 +7,14 @@ export interface HttpResponse {
   body: string;
 }
 
-/**
- * Build-time HTTP GET using Node's own http/https clients.
- *
- * Next.js patches global fetch to track static/dynamic rendering and to persist
- * responses in its Data Cache. This frontend needs the opposite: every build
- * must read fresh content from the API (an unavailable API must fail the build,
- * never fall back to a cached response). Using Node's client directly keeps the
- * build uncached while remaining statically exportable.
- */
 export function httpGet(
   url: string,
-  options: { timeoutMs: number; accept: string },
+  options: { timeoutMs: number; accept: string; socketPath?: string },
 ): Promise<HttpResponse> {
   return new Promise((resolve, reject) => {
     const target = new URL(url);
     const client = target.protocol === 'https:' ? https : http;
-    const request = client.get(target, { headers: { accept: options.accept } }, (response) => {
+    const request = client.get(target, { socketPath: options.socketPath, headers: { accept: options.accept } }, (response) => {
       const chunks: Buffer[] = [];
       response.on('data', (chunk: Buffer) => chunks.push(chunk));
       response.on('error', (error) => reject(error));

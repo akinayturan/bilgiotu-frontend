@@ -1,3 +1,4 @@
+import { runtimeCache } from './runtime-cache';
 import { httpGet } from './http';
 
 const ESKIPANO_RSS_URL = 'https://eskipano.com/rss.xml';
@@ -31,17 +32,12 @@ function parseRssItems(xml: string): FeedItem[] {
   return items;
 }
 
-let feed: Promise<FeedItem[]> | undefined;
-
-export function eskipanoFeed(): Promise<FeedItem[]> {
-  feed ??= loadFeed();
-  return feed;
-}
+export const eskipanoFeed = runtimeCache(loadFeed, 300_000);
 
 async function loadFeed(): Promise<FeedItem[]> {
   try {
     const response = await httpGet(ESKIPANO_RSS_URL, {
-      timeoutMs: 4000,
+      timeoutMs: 1500,
       accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8',
     });
     if (response.status >= 200 && response.status < 300) {

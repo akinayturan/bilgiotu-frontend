@@ -4,6 +4,8 @@ import '../styles/minimalistblogger.css';
 import '../styles/global.css';
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '../lib/config';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {

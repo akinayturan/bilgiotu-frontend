@@ -1,0 +1,23 @@
+[Unit]
+Description=Bilgi Otu Next.js
+After=backend.socket
+
+[Service]
+WorkingDirectory=%h/bilgiotu-next
+ExecStart=%h/bilgiotu-next/node server.js
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=7443
+Environment=BILGIOTU_API_SOCKET=%t/backend.sock
+Environment=BILGIOTU_API_ORIGIN=http://localhost
+Environment=BILGIOTU_SITE_KEY=bilgiotu
+Environment=PUBLIC_SITE_URL=https://bilgiotu.com
+Environment=PUBLIC_API_ORIGIN=https://bilgiotu.com
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

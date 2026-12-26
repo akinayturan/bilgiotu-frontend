@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readFile, rm } from 'node:fs/promises';
+import { cp } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 
@@ -46,11 +46,12 @@ const reply = {
   content: 'Katılıyorum.',
   publishedAt: '2020-02-02T10:00:00Z',
 };
+const posts = [post];
 let available = true;
 const api = createServer((request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
   const data = {
-    '/api/sites/bilgiotu/posts': paginate([post]),
+    '/api/sites/bilgiotu/posts': paginate(posts),
     '/api/sites/bilgiotu/pages': paginate([page]),
     '/api/sites/bilgiotu/pages/by': page,
     '/api/sites/bilgiotu/categories': [category],
@@ -63,7 +64,8 @@ const api = createServer((request, response) => {
 });
 
 const projectRoot = process.cwd();
-const output = join(projectRoot, 'out');
+const output = join(projectRoot, '.next', 'standalone');
+let server;
 api.listen(0, '127.0.0.1');
 
 try {
@@ -77,21 +79,31 @@ try {
     PUBLIC_API_ORIGIN: origin,
     PUBLIC_SITE_URL: 'https://bilgiotu.com',
   };
-  const build = async () => {
-    // Start from a clean build so the unavailable-API check cannot pass from cache.
-    await rm(output, { recursive: true, force: true });
-    await rm(join(projectRoot, '.next'), { recursive: true, force: true });
-    const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'build'], {
-      env,
-      stdio: 'inherit',
-    });
-    const [code] = await once(child, 'exit');
-    assert.notEqual(code, null);
-    return code;
+  available = false;
+  const build = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'build'], { env, stdio: 'inherit' });
+  assert.equal((await once(build, 'exit'))[0], 0);
+  await cp('.next/static', join(output, '.next/static'), { recursive: true });
+  await cp('public', join(output, 'public'), { recursive: true });
+  const probe = createServer();
+  probe.listen(0, '127.0.0.1');
+  await once(probe, 'listening');
+  const port = probe.address().port;
+  await new Promise(resolve => probe.close(resolve));
+  server = spawn(process.execPath, ['server.js'], {
+    cwd: output, env: { ...env, HOSTNAME: '127.0.0.1', PORT: String(port) }, stdio: 'inherit',
+  });
+  const base = `http://127.0.0.1:${port}/`;
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  for (let i = 0; i < 100; i++) {
+    if (await fetch(base + 'robots.txt').catch(() => null)) break;
+    await wait(100);
+  }
+  const read = async (file, status = 200) => {
+    const res = await fetch(base + file.replace(/index.html$/, ''));
+    assert.equal(res.status, status, file);
+    return res.text();
   };
-  const read = (file) => readFile(join(output, file), 'utf8');
-
-  assert.equal(await build(), 0);
+  available = true;
   assert.match(await read('index.html'), /eski-yazi/);
   const article = await read('eski-yazi/index.html');
   assert.match(article, /Örnek yazı içeriği/);
@@ -106,12 +118,16 @@ try {
   assert.doesNotMatch(sitemap, /\/baskent\//);
   assert.match(await read('rss.xml'), /eski-yazi/);
   assert.match(await read('robots.txt'), /https:\/\/bilgiotu\.com\/sitemap\.xml/);
-  assert.match(await read('404.html'), /404/);
+  assert.match(await read('yeni-yazi/', 404), /Sayfa bulunamadı/);
   assert.match(await read('arama/index.html'), /[Aa]ra/);
 
-  available = false;
-  assert.notEqual(await build(), 0, 'An unavailable content API must fail the build');
-  console.log('Build, route, metadata, feed, and unavailable-API checks passed.');
+  posts.unshift({ ...post, id: 3, slug: 'yeni-yazi', titleTr: 'Yeni yazı' });
+  await wait(10_500);
+  for (const path of ['', 'yeni-yazi/', 'kategori/teknoloji/', 'rss.xml', 'sitemap.xml']) {
+    assert.match(await read(path), /yeni-yazi/, path);
+  }
+  console.log('Standalone routes and post publication without a rebuild passed.');
 } finally {
+  server?.kill();
   api.close();
 }

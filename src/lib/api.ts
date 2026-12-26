@@ -1,3 +1,4 @@
+import { runtimeCache } from './runtime-cache';
 import { API_ORIGIN, SITE_KEY } from './config';
 import { httpGet, type HttpResponse } from './http';
 import type {
@@ -11,16 +12,11 @@ import type {
 
 const BASE = `${API_ORIGIN}/api/sites/${encodeURIComponent(SITE_KEY)}`;
 
-/**
- * Fetches JSON from the published Bilgiotu API. Any failure (network error,
- * non-2xx status, unknown site key) throws and therefore fails the build —
- * a failed build must never replace a working deployment with empty content.
- */
-async function fetchJson<T>(path: string, timeoutMs = 300_000): Promise<T> {
+async function fetchJson<T>(path: string, timeoutMs = 12_000): Promise<T> {
   const url = `${BASE}${path}`;
   let response: HttpResponse;
   try {
-    response = await httpGet(url, { timeoutMs, accept: 'application/json' });
+    response = await httpGet(url, { timeoutMs, socketPath: process.env.BILGIOTU_API_SOCKET, accept: 'application/json' });
   } catch (error) {
     throw new Error(`Bilgiotu API'ye ulaşılamadı: ${url} (${error instanceof Error ? error.message : error})`);
   }
@@ -67,82 +63,31 @@ export function fetchTags(): Promise<PublicTagDto[]> {
   return fetchJson<PublicTagDto[]>('/tags');
 }
 
-// ---------------------------------------------------------------------------
-// Build-scoped caches: every content collection is fetched at most once per
-// build regardless of how many routes need it.
-// ---------------------------------------------------------------------------
+// Only fixed site-wide collections share a short-lived snapshot. Never cache arbitrary URLs.
+export const allPosts = runtimeCache(async () => {
+  const { data } = await fetchPosts({ itemPerPage: -1, includeContent: true });
+  if (!data.length) throw new Error('Bilgiotu API hiç yayımlanmış yazı döndürmedi.');
+  return data;
+});
 
-let allPostsWithContent: Promise<PostDto[]> | null = null;
+export const pages = runtimeCache(async () => {
+  const items = await fetchAllPages();
+  // The list omits page-specific robots and canonical metadata.
+  return Promise.all(items.map((page) =>
+    fetchJson<PageDto>(`/pages/by?slug=${encodeURIComponent(page.slug)}`),
+  ));
+}, 60_000);
 
-/**
- * Every publicly visible post with full content, newest first. Throws when the
- * API returns no posts: an empty site is treated as a failed fetch so the
- * production build aborts instead of publishing an empty deployment.
- */
-export function allPosts(): Promise<PostDto[]> {
-  allPostsWithContent ??= fetchPosts({ itemPerPage: -1, includeContent: true }).then((page) => {
-    if (page.data.length === 0) {
-      throw new Error(
-        'Bilgiotu API hiç yayımlanmış yazı döndürmedi. API ayaktaysa ve site doğruysa bu beklenmeyen bir durumdur; üretim derlemesi boş içerikle devam etmez.',
-      );
-    }
-    return page.data;
-  });
-  return allPostsWithContent;
-}
+export const categoryList = runtimeCache(fetchCategories);
+export const tagList = runtimeCache(fetchTags);
 
-let allPages: Promise<PageDto[]> | null = null;
-
-export function pages(): Promise<PageDto[]> {
-  allPages ??= fetchAllPages().then((items) => {
-    // Pages list does not attach SEO metadata; fetch each by slug to obtain
-    // robots/canonical metadata (only ~18 records).
-    return Promise.all(
-      items.map((page) =>
-        fetchJson<PageDto>(`/pages/by?slug=${encodeURIComponent(page.slug)}`).catch(() => page),
-      ),
-    );
-  });
-  return allPages;
-}
-
-let categories: Promise<PublicCategoryDto[]> | null = null;
-
-export function categoryList(): Promise<PublicCategoryDto[]> {
-  categories ??= fetchCategories();
-  return categories;
-}
-
-let tags: Promise<PublicTagDto[]> | null = null;
-
-export function tagList(): Promise<PublicTagDto[]> {
-  tags ??= fetchTags();
-  return tags;
-}
-
-// ---------------------------------------------------------------------------
-// Comments
-// ---------------------------------------------------------------------------
-
-let commentsByPost: Promise<Map<number, PublicCommentDto[]>> | null = null;
-
-/**
- * All publicly visible comments of the site (approved, type "comment", on
- * published posts) grouped by post id, oldest first. An empty result is fine
- * (a site may have no comments); an API error still fails the build.
- */
-export function commentsByPostId(): Promise<Map<number, PublicCommentDto[]>> {
-  commentsByPost ??= fetchJson<Pagination<PublicCommentDto>>('/comments?itemPerPage=-1').then((page) => {
-    const grouped = new Map<number, PublicCommentDto[]>();
-    for (const comment of page.data) {
-      const list = grouped.get(comment.postId);
-      if (list) {
-        list.push(comment);
-      } else {
-        grouped.set(comment.postId, [comment]);
-      }
-    }
-    return grouped;
-  });
-  return commentsByPost;
-}
+export const commentsByPostId = runtimeCache(async () => {
+  const page = await fetchJson<Pagination<PublicCommentDto>>('/comments?itemPerPage=-1');
+  const grouped = new Map<number, PublicCommentDto[]>();
+  for (const comment of page.data) {
+    const list = grouped.get(comment.postId) ?? [];
+    list.push(comment);
+    grouped.set(comment.postId, list);
+  }
+  return grouped;
+});

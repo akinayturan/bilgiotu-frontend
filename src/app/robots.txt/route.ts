@@ -1,6 +1,6 @@
 import { SITE_URL } from '@/lib/config';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 export function GET() {
   const body = [

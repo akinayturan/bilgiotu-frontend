@@ -2,7 +2,7 @@ import { allPosts } from '@/lib/api';
 import { SITE_URL } from '@/lib/config';
 import { escapeXml, plainText } from '@/lib/seo';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 const MAX_ITEMS = 100;
 

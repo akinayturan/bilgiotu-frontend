@@ -1,4 +1,4 @@
-// Build-time configuration. Values come from environment variables (see
+// Runtime configuration. Values come from environment variables (see
 // .env.example). Defaults target the local verification setup:
 // API on 127.0.0.1:5099 with the disposable Bilgiotu database.
 
@@ -6,7 +6,7 @@ function trimSlash(value: string): string {
   return value.replace(/\/+$/, '');
 }
 
-/** API origin used at build time (server-side only). */
+/** API origin used at render time (server-side only). */
 export const API_ORIGIN = trimSlash(process.env.BILGIOTU_API_ORIGIN ?? 'http://127.0.0.1:5099');
 
 /** Explicit AutoPress site key. Never falls back to another site. */
@@ -24,7 +24,7 @@ export const MEDIA_ORIGIN = trimSlash(process.env.PUBLIC_MEDIA_ORIGIN ?? '');
 
 /**
  * Origin used by the client-side search page. The server page passes this
- * value to the browser component as a prop at build time; NEXT_PUBLIC_API_ORIGIN
+ * value to the browser component as a prop at render time; NEXT_PUBLIC_API_ORIGIN
  * is also honored for parity with Next.js conventions.
  */
 export const CLIENT_API_ORIGIN = trimSlash(

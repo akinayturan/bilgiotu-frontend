@@ -11,17 +11,10 @@ import { SITE_NAME, SITE_URL } from '@/lib/config';
 import {
   metadataForRoute,
   resolveRoute,
-  staticRouteParams,
 } from '@/lib/routes';
-
-export const dynamicParams = false;
 
 interface RouteProps {
   params: Promise<{ slug: string[] }>;
-}
-
-export async function generateStaticParams() {
-  return staticRouteParams();
 }
 
 export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
